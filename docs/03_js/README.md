@@ -4,6 +4,9 @@
 
 この章では、JavaScriptの基礎を学び、インタラクティブなUIを作成します。
 
+- **JavaScriptがブラウザでどのように実行されるかを理解する**
+- **DOMとは何か、なぜ重要かを理解する**
+- **イベント駆動プログラミングの仕組みを理解する**
 - JavaScriptの基本文法
 - 変数とデータ型
 - 関数と制御構文
@@ -14,7 +17,316 @@
 
 ---
 
+## 0. JavaScriptがWebページを動的にする仕組み
+
+### 0-1. なぜJavaScriptが必要なのか
+
+**HTMLとCSSだけではできないこと**:
+
+```html
+<!-- HTMLとCSSだけ = 静的（変化しない） -->
+<button>クリックしてください</button>
+```
+
+これをクリックしても、何も起こりません。
+
+**JavaScriptを加えると = 動的（変化する）**:
+
+```html
+<button onclick="alert('クリックされました！')">クリックしてください</button>
+```
+
+クリックすると、アラートが表示されます。
+
+**3つの技術の役割を車に例えると**:
+
+```
+HTML     = 車の骨組み（フレーム、座席、ハンドルなど）
+CSS      = 車の外装（色、デザイン）
+JavaScript = エンジンと電子制御（動く仕組み）
+```
+
+### 0-2. JavaScriptが実行されるまでの流れ
+
+**ステップ1: ブラウザがHTMLを読み込む**
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+  <script src="script.js"></script>
+</head>
+<body>
+  <h1 id="title">こんにちは</h1>
+  <button id="btn">クリック</button>
+</body>
+</html>
+```
+
+**ステップ2: JavaScriptエンジンが起動**
+
+ブラウザには「JavaScriptエンジン」が内蔵されています：
+- Chrome / Edge: V8エンジン
+- Firefox: SpiderMonkey
+- Safari: JavaScriptCore
+
+このエンジンがJavaScriptコードを読み取り、実行します。
+
+**ステップ3: JavaScriptコードの実行**
+
+```javascript
+// script.js
+document.getElementById('btn').addEventListener('click', function() {
+  document.getElementById('title').textContent = 'クリックされました！';
+});
+```
+
+**実行の流れ**:
+
+```
+1. ブラウザがページを読み込み完了
+   ↓
+2. JavaScriptエンジンがscript.jsを読み込む
+   ↓
+3. コードを上から順に実行
+   ↓
+4. document.getElementById('btn') でボタン要素を取得
+   ↓
+5. addEventListener で「クリックされたら実行する関数」を登録
+   ↓
+6. ユーザーがボタンをクリックするのを待つ
+   ↓
+7. クリックされた！
+   ↓
+8. 登録した関数が実行される
+   ↓
+9. document.getElementById('title') でh1要素を取得
+   ↓
+10. textContent を変更
+   ↓
+11. ブラウザが画面を再描画
+   ↓
+12. 「こんにちは」→「クリックされました！」に変わる
+```
+
+### 0-3. DOMとは何か - 最も重要な概念
+
+**DOM（Document Object Model）の正体**:
+
+DOMは、HTMLを「JavaScriptから操作できる形」に変換したものです。
+
+**視覚的な理解**:
+
+```
+HTML（テキスト）:
+<div id="container">
+  <h1>タイトル</h1>
+  <p>段落</p>
+</div>
+
+      ↓ ブラウザが変換
+
+DOM（オブジェクトの木構造）:
+     document
+        |
+      html
+        |
+      body
+        |
+       div (id="container")
+      /   \
+    h1     p
+    |      |
+ "タイトル" "段落"
+```
+
+**DOMの各要素は「オブジェクト」**:
+
+```javascript
+// h1要素を取得
+const title = document.querySelector('h1');
+
+// このtitleは「オブジェクト」で、様々なプロパティとメソッドを持つ
+console.log(title.textContent);  // "タイトル"
+console.log(title.id);           // もしあれば id
+console.log(title.className);    // もしあれば class名
+
+// メソッド（関数）も使える
+title.addEventListener('click', function() {
+  console.log('クリックされた');
+});
+```
+
+**なぜDOMが必要なのか**:
+
+HTMLはただのテキストファイルです。JavaScriptから直接は操作できません。
+
+```
+HTML (テキスト) → ❌ JavaScriptから直接操作できない
+
+HTML → DOM (オブジェクト) → ✅ JavaScriptから操作できる
+```
+
+**DOMを操作すると画面が変わる理由**:
+
+```
+1. JavaScript で DOM を変更する
+   例: element.textContent = "新しいテキスト"
+   ↓
+2. ブラウザがDOMの変更を検知
+   ↓
+3. 「レンダーツリー」を再構築
+   ↓
+4. レイアウトを再計算
+   ↓
+5. 画面を再描画
+   ↓
+6. 目に見える変化が起こる
+```
+
+### 0-4. イベント駆動プログラミング
+
+JavaScriptは「イベント駆動」で動きます。
+
+**イベント駆動とは**:
+
+```
+従来のプログラム（順次実行）:
+1行目を実行 → 2行目を実行 → 3行目を実行 → 終了
+
+イベント駆動プログラム:
+1. 準備をする
+2. イベントを待つ（クリック、入力、スクロールなど）
+3. イベントが起こったら、対応する処理を実行
+4. また待つ
+```
+
+**具体例**:
+
+```javascript
+// 準備
+const button = document.querySelector('#btn');
+
+// イベントリスナーを登録（「こうなったら、これをして」と指示）
+button.addEventListener('click', function() {
+  console.log('ボタンがクリックされました');
+});
+
+// ここでプログラムは終わらない
+// ユーザーがボタンをクリックするのを「待ち続ける」
+```
+
+**イベントの例**:
+
+- `click`: クリックされた
+- `input`: 入力があった
+- `submit`: フォームが送信された
+- `scroll`: スクロールした
+- `keydown`: キーボードが押された
+- `load`: ページの読み込みが完了した
+
+**イベントループ**:
+
+JavaScriptエンジンは「イベントループ」という仕組みで動いています：
+
+```
+while (true) {  // 無限ループ
+  // イベントキューにイベントがあるか確認
+  if (イベントがある) {
+    // そのイベントの処理を実行
+    イベントハンドラを実行();
+  }
+  // なければ待つ
+}
+```
+
+これにより、ページを開いている間ずっと、ユーザーの操作に反応できます。
+
+### 0-5. なぜこの理解が重要なのか
+
+これらの仕組みを理解すると：
+
+**1. エラーが理解できる**
+```
+Uncaught TypeError: Cannot read property 'textContent' of null
+
+→ document.querySelector() が null を返した
+→ 要素が見つからなかった
+→ HTMLの構造を確認しよう
+```
+
+**2. パフォーマンスを改善できる**
+```
+❌ 悪い例:
+for (let i = 0; i < 1000; i++) {
+  document.getElementById('result').textContent = i;
+  // 1000回も画面を再描画！遅い！
+}
+
+✅ 良い例:
+let result = '';
+for (let i = 0; i < 1000; i++) {
+  result += i;
+}
+document.getElementById('result').textContent = result;
+// 1回だけ再描画。速い！
+```
+
+**3. 非同期処理が理解できる**
+```
+// なぜこの順番で実行されるのか分かる
+console.log('1');
+
+setTimeout(function() {
+  console.log('2');
+}, 0);
+
+console.log('3');
+
+// 結果: 1 → 3 → 2
+// （イベントループの仕組みによる）
+```
+
+---
+
 ## 1. JavaScriptとは
+
+### 1-0. JavaScriptの歴史と現在
+
+**誕生**:
+1995年、ブレンダン・アイク氏が10日間で最初のバージョンを作成。当初は「ブラウザで簡単なことをするための言語」でした。
+
+**進化**:
+- 1990年代: 簡単な動的効果のみ
+- 2000年代: Ajax（非同期通信）の登場で本格的なWebアプリが可能に
+- 2010年代: Node.js登場でサーバーサイドでも使えるように
+- 2015年: ES6（ES2015）で大幅にモダンに
+- 現在: 世界で最も使われているプログラミング言語の一つ
+
+**JavaScriptができること（現在）**:
+
+1. **フロントエンド**（ブラウザ）:
+   - Webページの動的な操作
+   - ユーザーインターフェース
+   - アニメーション
+   - フォームバリデーション
+
+2. **バックエンド**（サーバー）:
+   - Node.jsを使ったサーバーアプリケーション
+   - API開発
+   - データベース操作
+
+3. **モバイルアプリ**:
+   - React Native
+   - Ionic
+
+4. **デスクトップアプリ**:
+   - Electron（VS Code もこれで作られている）
+
+5. **その他**:
+   - ゲーム開発
+   - IoT（Internet of Things）
+   - 機械学習
 
 JavaScriptは、Webページに動的な機能を追加するプログラミング言語です。
 
