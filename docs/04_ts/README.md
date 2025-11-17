@@ -4,6 +4,8 @@
 
 この章では、TypeScriptの基礎を学び、型安全なコンポーネントを作成します。
 
+- **なぜ型が必要なのかを理解する**
+- **型システムがどのようにバグを防ぐかを理解する**
 - TypeScriptの基本概念
 - 型定義の方法
 - インターフェースと型エイリアス
@@ -14,15 +16,239 @@
 
 ---
 
+## 0. なぜTypeScriptが必要なのか
+
+### 0-1. JavaScriptの問題点
+
+JavaScriptは「動的型付け言語」です。これは柔軟性がある一方で、問題も引き起こします。
+
+**問題例1: 気づきにくいバグ**
+
+```javascript
+// JavaScript
+function add(a, b) {
+  return a + b;
+}
+
+console.log(add(1, 2));        // 3 ← OK
+console.log(add("1", "2"));    // "12" ← 文字列結合！
+console.log(add(1, "2"));      // "12" ← 意図しない動作
+```
+
+**問題例2: 存在しないプロパティへのアクセス**
+
+```javascript
+const user = {
+  name: "太郎",
+  age: 25
+};
+
+console.log(user.email); // undefined ← エラーにならない！
+// 後でこれが原因でバグが発生する可能性
+```
+
+**問題例3: 関数の引数の間違い**
+
+```javascript
+function greet(firstName, lastName) {
+  return `こんにちは、${firstName} ${lastName}さん`;
+}
+
+// 引数を逆に渡してもエラーにならない
+greet("太郎", "山田"); // "こんにちは、太郎 山田さん" ← 順番が逆！
+// しかも実行してみるまでわからない
+```
+
+これらの問題は、コードが実行されるまで気づけません。
+
+### 0-2. TypeScriptの解決策
+
+TypeScriptは「静的型付け言語」です。コードを書いている時点で型をチェックします。
+
+**解決策1: 型を明示する**
+
+```typescript
+// TypeScript
+function add(a: number, b: number): number {
+  return a + b;
+}
+
+console.log(add(1, 2));        // 3 ← OK
+console.log(add("1", "2"));    // ❌ コンパイルエラー！
+console.log(add(1, "2"));      // ❌ コンパイルエラー！
+```
+
+VSCodeが即座に赤線を引いて教えてくれます。実行する前にバグが見つかります。
+
+**解決策2: オブジェクトの型を定義する**
+
+```typescript
+interface User {
+  name: string;
+  age: number;
+}
+
+const user: User = {
+  name: "太郎",
+  age: 25
+};
+
+console.log(user.email); // ❌ コンパイルエラー！
+// "Property 'email' does not exist on type 'User'"
+```
+
+**解決策3: 関数の型を明確にする**
+
+```typescript
+interface Person {
+  firstName: string;
+  lastName: string;
+}
+
+function greet(person: Person): string {
+  return `こんにちは、${person.firstName} ${person.lastName}さん`;
+}
+
+// 引数がPersonオブジェクトである必要がある
+greet({ firstName: "太郎", lastName: "山田" }); // OK
+greet("太郎", "山田"); // ❌ エラー！
+```
+
+### 0-3. 型システムがバグを防ぐメカニズム
+
+**コンパイル時チェック**:
+
+TypeScriptは、JavaScriptに変換（コンパイル）される前に型をチェックします。
+
+```
+あなたがコードを書く
+  ↓
+TypeScript コンパイラがチェック
+  ↓
+型エラーがある？
+  YES → ❌ コンパイルエラー表示（実行前に発見）
+  NO  → ✅ JavaScriptに変換
+  ↓
+ブラウザで実行
+```
+
+**型推論**:
+
+型を明示的に書かなくても、TypeScriptが自動で推論します。
+
+```typescript
+// 型を明示しなくても
+const message = "こんにちは"; // TypeScriptが string 型と推論
+const count = 10;              // TypeScriptが number 型と推論
+
+// 後でこう書くとエラー
+message = 123; // ❌ エラー: number型をstring型に代入できない
+```
+
+**エディタの補完が強力になる理由**:
+
+```typescript
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  age: number;
+}
+
+const user: User = { ... };
+
+// user. と打つと、VSCodeが自動で補完候補を表示
+// id, name, email, age が表示される
+// タイポを防ぎ、開発速度が上がる
+```
+
+### 0-4. 実際のメリット
+
+**1. バグの早期発見**:
+```
+従来: コードを書く → 実行 → バグ発見 → 修正 → 実行 → ...
+TypeScript: コードを書く → 即座にエラー表示 → 修正 → 完成
+```
+
+**2. リファクタリングが安全**:
+```javascript
+// JavaScriptで関数名を変更
+function calculateTotal() { ... }
+
+// この関数を使っている箇所が100個あったら？
+// 手作業で100箇所変更？見落としがあったら？
+```
+
+```typescript
+// TypeScriptなら
+function calculateTotal() { ... }
+
+// 関数名を変更すると、使っている箇所すべてにエラーが表示される
+// 見落としがない！
+```
+
+**3. ドキュメントとしての役割**:
+```typescript
+// 型定義を見れば、何を渡せば良いかすぐわかる
+function createUser(
+  name: string,
+  age: number,
+  email: string
+): User {
+  // ...
+}
+
+// 引数の順番や型が明確
+```
+
+**4. チーム開発での意思疎通**:
+```typescript
+// インターフェースでAPIの形を定義
+interface ApiResponse {
+  success: boolean;
+  data: User[];
+  errorMessage?: string;
+}
+
+// チーム全員がこの形を守る
+// バックエンドとフロントエンドで認識のズレが起きにくい
+```
+
+### 0-5. TypeScriptのコンパイルプロセス
+
+```
+TypeScriptコード (.ts / .tsx)
+  ↓
+TypeScript コンパイラ (tsc)
+  ↓
+型チェック
+  ├─ エラーあり → コンパイルエラー表示
+  └─ エラーなし → 次へ
+  ↓
+JavaScriptコード (.js)
+  ↓
+ブラウザで実行
+```
+
+**重要なポイント**: ブラウザはJavaScriptしか理解できません。TypeScriptは開発時のツールであり、最終的にはJavaScriptに変換されます。
+
+---
+
 ## 1. TypeScriptとは
+
+### 1-0. TypeScriptの歴史
+
+- **2012年**: Microsoft が開発・公開
+- **目的**: 大規模なJavaScriptアプリケーションの開発を改善
+- **現在**: React、Vue、Angularなど、多くのフレームワークが標準採用
 
 TypeScriptは、JavaScriptに「型」を追加した言語です。
 
 **メリット**:
-- バグを事前に発見できる
-- エディタの補完が強力になる
-- リファクタリングが安全
-- コードの意図が明確になる
+- バグを事前に発見できる（型エラーがコンパイル時に検出される）
+- エディタの補完が強力になる（型情報でインテリセンス）
+- リファクタリングが安全（型で追跡できる）
+- コードの意図が明確になる（型＝ドキュメント）
 
 ---
 
