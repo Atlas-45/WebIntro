@@ -1085,6 +1085,55 @@ import Image from 'next/image'
 
 ---
 
+## この章で習得すべきスキル
+
+学習を完了したら、以下の項目をチェックしてください：
+
+### 基礎知識の理解
+- [ ] ブラウザのレンダリングプロセス（DOM→CSSOM→Render Tree→Layout→Paint）を説明できる
+- [ ] HTMLがページの構造を定義する役割を理解している
+- [ ] CSSがページの見た目を制御する役割を理解している
+- [ ] CSS Cascade（優先順位）の仕組みを理解している
+- [ ] ボックスモデル（content, padding, border, margin）を理解している
+
+### HTML スキル
+- [ ] 基本的なHTML要素（h1-h6, p, div, span, a, img）を使える
+- [ ] セマンティックHTML（header, nav, main, article, section, footer）を使える
+- [ ] リストを作成できる（ul, ol, li）
+- [ ] テーブルを作成できる（table, tr, th, td）
+- [ ] フォーム要素（input, textarea, select, button）を使える
+
+### CSS スキル
+- [ ] CSSセレクタ（要素, class, id）を使い分けられる
+- [ ] テキストスタイル（color, font-size, font-weight）を設定できる
+- [ ] ボックスモデルプロパティを設定できる
+- [ ] Flexboxで横並びレイアウトを作成できる
+- [ ] CSS Gridでグリッドレイアウトを作成できる
+
+### レスポンシブデザイン
+- [ ] メディアクエリの構文を理解している
+- [ ] モバイルファーストのアプローチを理解している
+- [ ] ブレークポイントの概念を理解している
+- [ ] レスポンシブな画像（max-width: 100%）を実装できる
+
+### Tailwind CSS
+- [ ] Tailwind CSSの利点（ユーティリティファースト）を理解している
+- [ ] 基本的なユーティリティクラス（p-, m-, text-, bg-）を使える
+- [ ] レスポンシブプレフィックス（sm:, md:, lg:）を使える
+- [ ] Flexbox/Gridのユーティリティクラスを使える
+
+### 実践スキル
+- [ ] 簡単なプロフィールページを作成できる
+- [ ] ブラウザの開発者ツールでHTML/CSSを検証できる
+- [ ] CSSで要素を中央揃えできる
+- [ ] ホバーエフェクトを実装できる
+
+### 次のステップへの準備
+- [ ] HTMLとCSSだけではインタラクティブな機能を実現できないことを理解している
+- [ ] JavaScriptが必要になる場面を理解している
+
+---
+
 ## 参考リンク
 
 - [MDN HTML リファレンス](https://developer.mozilla.org/ja/docs/Web/HTML)
